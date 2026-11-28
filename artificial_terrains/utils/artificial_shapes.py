@@ -18,16 +18,21 @@ def get_meshgrid(extent, N_x, N_y):
 
 def rotate_meshgrid(X, Y, theta_degree):
     '''
+    Coordinates along and across the direction ``theta_degree``.
+
+    The shapes' convention: ``yaw_deg`` is counterclockwise from +x, so at 0 a
+    shape varies along x and at 90 along +y. Returns (along, across) =
+    (cos t x + sin t y, -sin t x + cos t y).
 
     Args:
-      theta_degree: angle, in degrees
+      theta_degree: angle, in degrees, counterclockwise from +x
     '''
     theta = theta_degree/180.0*np.pi
 
-    # Create rotation matrix
+    # Rotate the points by -theta: the direction theta becomes the first axis
     rotation_matrix = np.array([
-        [np.cos(theta), -np.sin(theta)],
-        [np.sin(theta), np.cos(theta)]
+        [np.cos(theta), np.sin(theta)],
+        [-np.sin(theta), np.cos(theta)]
     ])
 
     # Flatten the grids
@@ -101,8 +106,9 @@ class GaussianFunction():
     def __init__(self, position=(0, 0), height=2.5, width=5, yaw_deg=0, aspect=1,
                  **_):
         self.pos = position
-        self.r_x = 0.5*width / np.sqrt(aspect)
-        self.r_y = 0.5*width * np.sqrt(aspect)
+        # aspect > 1: longer along the yaw direction (all shapes)
+        self.r_x = 0.5*width * np.sqrt(aspect)
+        self.r_y = 0.5*width / np.sqrt(aspect)
         self.A = height
         self.yaw_deg = yaw_deg
 
@@ -143,12 +149,12 @@ class SphereFunction():
         x, y = rotate_meshgrid(x, y, self.yaw_deg)
 
         # Calculate distance from center after rotation
-        distance = np.sqrt((x*np.sqrt(self.aspect))**2 + (y/np.sqrt(self.aspect))**2)
+        distance = np.sqrt((x/np.sqrt(self.aspect))**2 + (y*np.sqrt(self.aspect))**2)
 
-        # Calculate height
-        sphere_height = np.sqrt(self.radius**2 - distance**2)
+        # Calculate height (zero outside the radius, without square roots of negatives)
+        cap = np.sqrt(np.clip(self.radius**2 - distance**2, 0, None))
         # Adjust sphere position sphere in z
-        sphere_height = sphere_height - self.radius + self.height
+        sphere_height = np.where(distance <= self.radius, cap - self.radius + self.height, 0)
         # Set to 0 outside
         sphere_height = np.where(sphere_height >= 0, sphere_height, 0)
 
@@ -214,8 +220,8 @@ class DonutFunction():
         x, y = rotate_meshgrid(x, y, self.yaw_deg)
 
         # Stretch coordinates
-        x = x * np.sqrt(self.aspect)
-        y = y / np.sqrt(self.aspect)
+        x = x / np.sqrt(self.aspect)
+        y = y * np.sqrt(self.aspect)
 
         # Turn to polar coordinates
         rho, phi = cartesian_to_polar(x, y)
@@ -228,16 +234,15 @@ class PlaneFunction():
         self.pitch_deg = pitch_deg
         self.yaw_deg = yaw_deg
         self.pos = position
-        # TODO: Fixa så att planet går igenom punkten!
 
     def __call__(self, x, y):
-        # Rotate
-        x, y = rotate_meshgrid(x, y, self.yaw_deg)
+        # Through `position` (height 0), rising along the yaw direction
+        x, y = rotate_meshgrid(x - self.pos[0], y - self.pos[1], self.yaw_deg)
 
         # Setup angle
         tan = np.tan(self.pitch_deg*np.pi/180.0)
 
-        return y * tan
+        return x * tan
 
 
 class SineFunction():
@@ -250,7 +255,7 @@ class SineFunction():
         # Rotate
         x, y = rotate_meshgrid(x, y, self.yaw_deg)
 
-        return self.amplitude * np.sin(y*2*np.pi/self.width)
+        return self.amplitude * np.sin(x*2*np.pi/self.width)
 
 
 class CubeFunction():

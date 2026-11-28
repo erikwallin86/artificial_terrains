@@ -280,7 +280,7 @@ class Smooth(Module):
 
         # Loop the terrains, and perform Gaussian smoothing
         for terrain in terrains:
-            resolution = terrain.resolution  # (dy, dx)
+            resolution = terrain.resolution  # spacing per array axis (dx, dy)
             sigma_grid = np.divide(sigma_meter, resolution)
 
             terrain.array = gaussian_filter(terrain.array, sigma=sigma_grid)

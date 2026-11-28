@@ -83,9 +83,12 @@ class ToPrimary(Combine):
     create_folder = False
 
     @debug_decorator
-    def __call__(self, terrain_temp=[], terrain_prim=[],
+    def __call__(self, terrain_temp=None, terrain_prim=None,
                  default=None, last=None, **_):
         from ..utils.utils import get_terrains
+        # New lists when the pipe has none (mutable defaults piled up across runs)
+        terrain_temp = [] if terrain_temp is None else terrain_temp
+        terrain_prim = [] if terrain_prim is None else terrain_prim
         terrain = get_terrains(terrain_temp, terrain_prim, last,
                                print_fn=self.info)
         terrain_prim.extend(terrain)

@@ -228,7 +228,7 @@ class Roughness(Module):
         results = {'roughness': []}
 
         for i, terrain in enumerate(terrains):
-            resolution = terrain.resolution  # (dy, dx)
+            resolution = terrain.resolution  # spacing per array axis (dx, dy)
             sigma_grid = np.divide(sigma_meter, resolution)
 
             # Apply Gaussian smoothing
@@ -273,7 +273,7 @@ class Slope(Module):
 
         for i, terrain in enumerate(terrains):
             # Get terrain resolution
-            resolution = terrain.resolution  # (dy, dx)
+            resolution = terrain.resolution  # spacing per array axis (dx, dy)
 
             # Calculate gradient, with or without smoothing
             if sigma_meter > 0:
@@ -612,7 +612,7 @@ class SetSlope(Module):
         try:
             lambda_solution = brentq(f, -10, 100)
         except ValueError:
-            self.warning("Brentq failed: returning original weights")
+            self.logger.warning("  Brentq failed: returning original weights")
             return {'weights': weights}
 
         adjusted_weights = weights * norms**lambda_solution

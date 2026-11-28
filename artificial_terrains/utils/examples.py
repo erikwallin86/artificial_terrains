@@ -935,8 +935,8 @@ if __name__ == "__main__":
     Script entry point for plot/renders of example configurations
 
     Usage:
-    Run the script directly with Python:
-            python -m artificial_terrains.examples
+    Run the script directly with Python (writes ./example_plots):
+            uv run python -m artificial_terrains.utils.examples
 
     # Note: for the reason of my probably not handling all imports
     # correctly, the following does not work:

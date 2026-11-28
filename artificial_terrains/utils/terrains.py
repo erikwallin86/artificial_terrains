@@ -135,15 +135,16 @@ class Terrain():
     @property
     def resolution(self):
         """
-        Return the resolution (dx, dy) of the terrain.
+        Return the grid spacing per array axis, (dx, dy) in metres.
 
-        dx = (x_max - x_min) / (width - 1)
-        dy = (y_max - y_min) / (height - 1)
+        The array is indexed [x, y] (axis 0 is x), and samples are spaced
+        size / N (no endpoint), so dx = (x_max - x_min) / N_x and likewise dy.
+        Pass it as per-axis spacing, e.g. ``np.gradient(array, *resolution)``.
         """
         x_min, x_max, y_min, y_max = self.extent
-        height, width = self.array.shape
-        dx = (x_max - x_min) / (width - 0)
-        dy = (y_max - y_min) / (height - 0)
+        n_x, n_y = self.array.shape
+        dx = (x_max - x_min) / n_x
+        dy = (y_max - y_min) / n_y
 
         return (dx, dy)
 
@@ -334,16 +335,16 @@ def get_surface_area(heightmap: np.ndarray, resolution: tuple[float, float]) -> 
     Estimate the surface area of a terrain heightmap.
 
     Parameters:
-    - heightmap: 2D numpy array of shape (H, W), representing elevation values.
-    - resolution: tuple (dy, dx), the spacing between pixels in y and x directions (in meters).
+    - heightmap: 2D numpy array, indexed [x, y], representing elevation values.
+    - resolution: the spacing per array axis (Terrain.resolution), in metres.
 
     Returns:
     - surface_area: float, estimated 3D surface area in square meters.
     """
-    dy, dx = resolution
-    dz_dy, dz_dx = np.gradient(heightmap, dy, dx)
+    d0, d1 = resolution
+    dz_d0, dz_d1 = np.gradient(heightmap, d0, d1)
 
     # Local area element from the surface normal magnitude approximation
-    area_elements = np.sqrt(1 + dz_dx**2 + dz_dy**2) * dx * dy
+    area_elements = np.sqrt(1 + dz_d0**2 + dz_d1**2) * d0 * d1
 
     return np.sum(area_elements)

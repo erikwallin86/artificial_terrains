@@ -71,10 +71,10 @@ class Size(Module):
         # och göra det här automatiskt
         size = default if default is not None else size
 
-        if isinstance(size, list):
+        if isinstance(size, (list, tuple)):
             size_x, size_y = size
-        elif isinstance(size, str) and 'x' in default:
-            size_x, size_y = map(float, default.lower().split('x'))
+        elif isinstance(size, str) and 'x' in size.lower():
+            size_x, size_y = map(float, size.lower().split('x'))
         else:
             size_x, size_y = (size, size)
 
@@ -371,9 +371,21 @@ class Random(Module):
     create_folder = False
     '''
     Set random position, height, width, yaw, etc.
+
+    With a ``seed`` in the pipe the draws are reproducible; NumPy's global random
+    state is restored afterwards, so other code is not affected.
     '''
     @debug_decorator
-    def __call__(
+    def __call__(self, *args, seed=None, **kwargs):
+        if seed is None:
+            return self._draw(*args, seed=None, **kwargs)
+        state = np.random.get_state()
+        try:
+            return self._draw(*args, seed=seed, **kwargs)
+        finally:
+            np.random.set_state(state)
+
+    def _draw(
             self, number_of_values=3,
             size=None, grid_size=None, resolution=None, extent=None,
             density=None,

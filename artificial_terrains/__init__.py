@@ -60,6 +60,10 @@ def run(modules, save_dir="", logger=None, general_kwargs=None, pipe=None,
             'extent': [-25, 25, -25, 25],
             'call_number': 0,
             'call_total': 1,
+            # Fresh lists each run, as the CLI: many modules have mutable default
+            # lists, which must not become the pipe's
+            'terrain_prim': [],
+            'terrain_temp': [],
         }
 
     # from modules.modules import MODULES
@@ -91,22 +95,16 @@ def run(modules, save_dir="", logger=None, general_kwargs=None, pipe=None,
 
 
 def get_terrain():
-    """Return the last terrain (single)."""
+    """Return the last terrain of the last run: the primary list's, else the temporary one's."""
 
-    if 'terrain_prim' in _last_pipe:
-        return _last_pipe['terrain_prim'][-1]
-    elif 'terrain_temp' in _last_pipe:
-        return _last_pipe['terrain_temp'][-1]
-    else:
-        return None
+    terrains = get_terrains()
+    return terrains[-1] if terrains else None
 
 
 def get_terrains():
-    """Return all terrains from the last run."""
+    """Return the terrains of the last run: the primary list if not empty, else the temporary one."""
 
-    if 'terrain_prim' in _last_pipe:
-        return _last_pipe['terrain_prim']
-    elif 'terrain_temp' in _last_pipe:
-        return _last_pipe['terrain_temp']
-    else:
-        return None
+    for key in ('terrain_prim', 'terrain_temp'):
+        if _last_pipe.get(key):
+            return _last_pipe[key]
+    return None

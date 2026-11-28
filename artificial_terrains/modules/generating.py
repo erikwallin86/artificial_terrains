@@ -89,13 +89,15 @@ class Octaves(Module):
         amplitude_list = np.logspace(amplitude_start_log, amplitude_end_log,
                                      num_octaves, base=persistence)
 
-        # Possibly multiply amplitudes by random perturbations
+        # Possibly multiply amplitudes by random perturbations, from a generator of
+        # its own: reproducible with the pipe's seed, and NumPy's global one untouched
+        rng = np.random.default_rng(kwargs.get('seed'))
         if random_amp:
-            random_factor = np.random.normal(
+            random_factor = rng.normal(
                 loc=1.0, scale=random_amp, size=amplitude_list.shape)
             amplitude_list *= random_factor
         if random_sign:
-            random_sign = np.random.choice([-1, 1], size=amplitude_list.shape)
+            random_sign = rng.choice([-1, 1], size=amplitude_list.shape)
             amplitude_list *= random_sign
 
         if not only_generate_weights:
