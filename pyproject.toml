@@ -33,3 +33,6 @@ Homepage = "https://github.com/erikwallin86/artificial_terrains"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["artificial_terrains*"]
+
+[tool.setuptools.package-data]
+artificial_terrains = ["*.pyi", "py.typed"]

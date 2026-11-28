@@ -18,7 +18,9 @@ try:
 except PackageNotFoundError:  # e.g. used from a source checkout without install
     __version__ = "unknown"
 
-__all__ = ["configs"]
+from .terrain_session import Session, session  # noqa: E402  (each module a method)
+
+__all__ = ["configs", "session", "Session"]
 
 _last_pipe = {}
 
