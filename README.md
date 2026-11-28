@@ -12,6 +12,42 @@ For easier use, the library also provides several preconfigured examples that ca
 
 It is possible to run the script using blender for visualisation and rendering, but there is otherwise no dependence on blender.
 
+## Run it (with uv)
+
+```
+uv run python -m artificial_terrains.utils.examples     # plots every ready-made config to ./example_plots
+uv run generate_terrain --save-dir runs/test --modules Octaves WeightedSum Plot Save
+```
+
+`AGENTS.md` explains the modules and has checked recipes; `CHANGELOG.md` lists the
+changes; `DEVELOPERS.md` covers tests and changing the library.
+
+**Blender with uv.** Blender runs its own Python; give it the uv environment's
+packages, which works when the uv environment has the same Python version as Blender
+(e.g. Blender 5.2 on Arch uses the system Python 3.14):
+```
+uv sync --python 3.14 --extra test
+PYTHONPATH=$PWD:$(uv run python -c "import site; print(site.getsitepackages()[0])") \
+  blender --background --python-use-system-env --python artificial_terrains/generate_terrain.py -- --save-dir runs/test --modules Octaves WeightedSum Ground Render
+```
+(`--python-use-system-env` makes Blender read `PYTHONPATH`.) Alternatively, without a
+Blender installation, the `bpy` module from PyPI (Blender as a Python module; 5.3 needs
+Python 3.13): `uv run --python 3.13 --with bpy python ...` (not tested yet).
+
+## Use as library: the session
+
+Each module is a method with explicit arguments (`AGENTS.md` explains the modules and
+has checked recipes):
+```
+import artificial_terrains as at
+
+t = at.session(size=[40, 20], grid_size=[200, 100], seed=3)
+t.octaves(num_octaves=6, start=16, amplitude_start=0.25).weighted_sum()
+t.rocks(rock_size=[0.5, 1.0], rock_heights=[0.15, 0.3]).combine().combine()
+t.plane(pitch_deg=5).to_primary().combine()   # on a 5 degree slope
+heights = t.terrain.array
+```
+
 ## Use as libary
 The library is available on [pypi](https://pypi.org/project/artificial-terrains) for installation using `python -m pip install artificial-terrains`.
 Alternativly, one can clone this repo, navigate the the main folder, and run `pip install .`

@@ -41,3 +41,10 @@ artificial_terrains/*.png
 # Logs
 *.log
 logger.txt
+
+# Outputs when running from the repository root (examples, generate_terrain)
+/runs/
+/Terrains/
+/example_plots/
+/example_renders*/
+/ClearTerrain/
