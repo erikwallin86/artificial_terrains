@@ -27,6 +27,9 @@ dependencies = [
 [project.scripts]
 generate_terrain = "artificial_terrains.generate_terrain:main"
 
+[project.optional-dependencies]
+test = ["pytest"]
+
 [project.urls]
 Homepage = "https://github.com/erikwallin86/artificial_terrains"
 
@@ -36,3 +39,7 @@ include = ["artificial_terrains*"]
 
 [tool.setuptools.package-data]
 artificial_terrains = ["*.pyi", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error::RuntimeWarning"]
