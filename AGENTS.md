@@ -2,7 +2,7 @@
 
 How the library works, which modules to use for what, recipes that are checked
 against the code, and the pitfalls. The design is described in the paper
-(arXiv 2506.19751); this file is about the Python API as of 0.21.0 (CHANGELOG.md lists the changes).
+(arXiv 2506.19751); this file is about the Python API as of 0.22.0 (CHANGELOG.md lists the changes).
 
 ## Use the session
 
@@ -66,7 +66,7 @@ The extent is centred on the origin (`('Location', [x, y])` moves it). Defaults:
 | Combine | `Combine('Add' \| 'Max' \| 'Min' \| 'Prod', last=None)`, `WeightedSum`, `ToPrimary` (temp to prim), `Compose('Over'...)`, `Stack` (after loops) |
 | Modify (in place) | `Scale(factor)`, `Add(term)`, `Negate`, `Absolute`, `Clip`, `Smooth(sigma_meter=5)`, `BezierRemap`, `Resample`, `AsFactor` (turns a terrain into a `factor` field) |
 | Measure, set | `Slope` (mean slope, needed before `SetSlope`), `SetSlope(target_slope_deg)`, `Roughness(sigma_meter=5)`, `SetRoughness`, `SurfaceStructure`, `FindRocks` |
-| Files, plots | `Save`, `Load`, `LoadTIF`, `Terrain(from_array)`, `Plot`, `SaveData`, `LogData` |
+| Files, plots | `Save`, `Load`, `LoadTIF`, `Terrain(from_array)`, `Plot` (`relief=True`: grayscale shaded relief, the same brightness for the same slope on every terrain; `contour=1.0`: height contours every metre), `PlotGallery` (many terrains in one figure, e.g. after `Load`), `SaveData`, `LogData`; functions `utils.plots.plot_terrain`, `plot_gallery`, `hillshade`, `add_contours` |
 | Loops | `Loop(n \| 'AxB' \| 'param=linspace(a,b,n)')` ... `EndLoop` (then `Stack` for tiles) |
 | Ready-made configs | 53 names (`at.configs.get_cfg_names()`), usable as entries: e.g. `('RocksCfg', {'rock_density': 0.5})`, `('GROUND_FROM_NOISE', None)`, `('ROCKS', None)`. Config objects can also be added: `cfg + cfg`, `cfg + [entries]` |
 

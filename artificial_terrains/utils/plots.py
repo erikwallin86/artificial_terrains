@@ -416,21 +416,100 @@ def plot_hf(hf_array, extent, ax=None, fig=None,
     return fig, ax
 
 
+def hillshade(terrain, azdeg=315, altdeg=45, vert_exag=1.0):
+    '''
+    Illumination of the terrain's surface in [0, 1] (indexed [x, y], as ``terrain.array``),
+    from a light at azimuth ``azdeg`` (clockwise from north, +y) and elevation ``altdeg``.
+    It depends on the surface's orientation only, so it shows shape (rocks, steps,
+    roughness) the same way on every terrain, whatever its height range: flat ground is
+    sin(altdeg) (0.71 at 45 degrees), facing the light up to 1, turned away down to 0.
+    '''
+    dx, dy = terrain.resolution
+    dz_dx, dz_dy = np.gradient(terrain.array * vert_exag, dx, dy)
+    normal = np.stack([-dz_dx, -dz_dy, np.ones_like(dz_dx)])
+    normal /= np.linalg.norm(normal, axis=0)
+    azimuth, altitude = np.radians(azdeg), np.radians(altdeg)
+    light = np.array([np.sin(azimuth) * np.cos(altitude),  # x: east
+                      np.cos(azimuth) * np.cos(altitude),  # y: north
+                      np.sin(altitude)])
+    # No rescaling per terrain (as matplotlib's LightSource does): the same slope towards
+    # the light gives the same brightness on every terrain
+    return np.clip(np.tensordot(light, normal, axes=1), 0, 1)
+
+
+def add_contours(ax, terrain, interval, index_every=5, color='k', **kwargs):
+    '''
+    Height contours every ``interval`` m, every ``index_every``:th one thicker (as on
+    maps). A fixed interval reads the same on every terrain: close lines are steep ground.
+    Return the levels.
+    '''
+    array = terrain.array
+    low = np.floor(np.nanmin(array) / interval) * interval
+    high = np.ceil(np.nanmax(array) / interval) * interval
+    levels = np.arange(low, high + interval / 2, interval)
+    if len(levels) < 2:
+        return levels
+    x_min, _, y_min, _ = terrain.extent
+    dx, dy = terrain.resolution
+    x = x_min + dx * np.arange(array.shape[0])
+    y = y_min + dy * np.arange(array.shape[1])
+    index = np.mod(np.round(levels / interval), index_every) == 0
+    ax.contour(x, y, array.T, levels=levels, colors=color,
+               linewidths=np.where(index, 0.9, 0.35), **kwargs)
+    return levels
+
+
 def plot_terrain(terrain, ax=None, fig=None,
                  cmap=cc.cm.dimgray,
-                 label='Height (m)', **kwargs):
+                 label='Height (m)', relief=False, contour=None,
+                 azdeg=315, altdeg=45, vert_exag=1.0, **kwargs):
     '''
-    plot hf
+    Plot a terrain: its heights in ``cmap`` with a colorbar, or with ``relief`` its shaded
+    relief in grayscale (``hillshade``: brightness is the surface's orientation to the
+    light, so shape reads the same on every terrain), without a colorbar. ``contour``: also
+    height contours every ``contour`` m (``add_contours``), which give the height instead
+    of colour.
     '''
     if ax is None:
         fig, ax = new_fig()
 
-    # Plot image
-    im = ax.imshow(terrain.array.T, origin='lower', extent=terrain.extent,
-                   cmap=cmap, **kwargs)
-    fig.colorbar(im, label=label)
+    if relief:
+        ax.imshow(hillshade(terrain, azdeg, altdeg, vert_exag).T, origin='lower',
+                  extent=terrain.extent, cmap=cc.cm.gray, vmin=0, vmax=1)
+    else:
+        # Plot image
+        im = ax.imshow(terrain.array.T, origin='lower', extent=terrain.extent,
+                       cmap=cmap, **kwargs)
+        fig.colorbar(im, label=label)
+    if contour is not None:
+        add_contours(ax, terrain, contour)
+        ax.set_title(f'Contours every {contour:g} m', fontsize='small')
 
     return fig, ax
+
+
+def plot_gallery(terrains, columns=10, titles=None, relief=True, contour=None,
+                 panel_size=1.8, **kwargs):
+    '''
+    Many terrains in one figure, ``columns`` per row, each as ``plot_terrain`` (shaded
+    relief by default, so they compare by shape) without axes; ``titles``: one per
+    terrain. Return the figure.
+    '''
+    columns = max(1, min(columns, len(terrains)))
+    rows = -(-len(terrains) // columns)
+    fig = Figure(figsize=(panel_size * columns, (panel_size + 0.25) * rows),
+                 layout='constrained')
+    FigureCanvas(fig)
+    axes = np.atleast_1d(fig.subplots(rows, columns)).ravel()
+    for i, ax in enumerate(axes):
+        ax.set_axis_off()
+        if i >= len(terrains):
+            continue
+        plot_terrain(terrains[i], ax=ax, fig=fig, relief=relief, contour=contour, **kwargs)
+        ax.set_title(titles[i] if titles is not None else '', fontsize='small')
+    if contour is not None:
+        fig.suptitle(f'Contours every {contour:g} m')
+    return fig
 
 
 def debug_plot(filename=None, terrain_temp=[], terrain_prim=[], **kwargs):

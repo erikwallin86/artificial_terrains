@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0
+
+- Shaded relief and contours: `Plot(relief=True, contour=...)`, `utils.plots.hillshade`
+  (not rescaled per terrain, so shading compares between terrains), `add_contours`
+  (fixed interval, every fifth thicker); `PlotGallery` and `plot_gallery` for many
+  terrains in one figure.
+
 ## 0.21.0
 
 - **Breaking:** one convention for all shapes: `yaw_deg` counterclockwise from +x (at 0 a

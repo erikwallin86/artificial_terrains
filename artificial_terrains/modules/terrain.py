@@ -396,8 +396,10 @@ class Plot(Module):
                  filename_base='terrain',
                  exportmode=False, dpi=400,
                  vmin=None, vmax=None,
-                 filename=None,
+                 filename=None, relief=False, contour=None,
                  call_number=None, call_total=None, **kwargs):
+        '''``relief``: grayscale shaded relief instead of heights in colour;
+        ``contour``: height contours every ``contour`` m (``utils.plots.plot_terrain``).'''
         from ..utils.plots import plot_terrain, save_all_axes
 
         # Possibly set folder from 'default'.
@@ -423,7 +425,8 @@ class Plot(Module):
             current_filename = os.path.join(self.save_dir, current_filename)
             list_of_filenames.append(current_filename)
             if not os.path.exists(current_filename) or overwrite:
-                fig, ax = plot_terrain(terrain, vmin=vmin, vmax=vmax)
+                fig, ax = plot_terrain(terrain, vmin=vmin, vmax=vmax,
+                                       relief=relief, contour=contour)
                 fig.savefig(current_filename, dpi=dpi)
                 if exportmode:
                     save_all_axes(fig, current_filename, delta=0.0, dpi=dpi)
@@ -436,7 +439,8 @@ class Plot(Module):
             current_filename = os.path.join(self.save_dir, current_filename)
             list_of_filenames.append(current_filename)
             if not os.path.exists(current_filename) or overwrite:
-                fig, ax = plot_terrain(terrain, vmin=vmin, vmax=vmax)
+                fig, ax = plot_terrain(terrain, vmin=vmin, vmax=vmax,
+                                       relief=relief, contour=contour)
                 fig.savefig(current_filename, dpi=dpi)
                 if exportmode:
                     save_all_axes(fig, current_filename, delta=0.0, dpi=dpi)
@@ -449,6 +453,32 @@ class Plot(Module):
             result['texture'] = filename
 
         return result
+
+
+class PlotGallery(Module):
+    ''' Plot many terrains in one figure, as shaded relief by default
+
+    Plots ``terrain_temp`` (e.g. after ``Load``), else ``terrain_prim``, ``columns`` per
+    row (``utils.plots.plot_gallery``). ``relief``: grayscale shaded relief (brightness is
+    the surface's orientation to the light, so the terrains compare by shape); ``contour``:
+    height contours every ``contour`` m; ``titles``: one per terrain.
+    '''
+    create_folder = True
+
+    @debug_decorator
+    def __call__(self, default=None, terrain_temp=[], terrain_prim=[],
+                 filename='gallery.png', columns=10, titles=None,
+                 relief=True, contour=None, dpi=100,
+                 call_number=None, call_total=None, **_):
+        from ..utils.plots import plot_gallery
+
+        filename = default if default is not None else filename
+        terrains = terrain_temp if terrain_temp else terrain_prim
+        fig = plot_gallery(terrains, columns=columns, titles=titles,
+                           relief=relief, contour=contour)
+        filename = os.path.join(self.save_dir, filename)
+        fig.savefig(filename, dpi=dpi)
+        return {'plot_filenames': [filename]}
 
 
 class SaveYaml(Module):

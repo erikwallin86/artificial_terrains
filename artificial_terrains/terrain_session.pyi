@@ -126,8 +126,10 @@ class Session:
         """Find the optimal roughness proxy"""
     def plane(self, default: Any = None, *, reset_input: Any = True, position: Any = None, height: Any = None, width: Any = None, aspect: Any = None, yaw_deg: Any = None, pitch_deg: Any = None) -> Session:
         """Plane"""
-    def plot(self, default: Any = None, *, overwrite: Any = False, folder: Any = 'Plot', filename_base: Any = 'terrain', exportmode: Any = False, dpi: Any = 400, vmin: Any = None, vmax: Any = None, filename: Any = None) -> Session:
+    def plot(self, default: Any = None, *, overwrite: Any = False, folder: Any = 'Plot', filename_base: Any = 'terrain', exportmode: Any = False, dpi: Any = 400, vmin: Any = None, vmax: Any = None, filename: Any = None, relief: Any = False, contour: Any = None) -> Session:
         """Plot"""
+    def plot_gallery(self, default: Any = None, *, filename: Any = 'gallery.png', columns: Any = 10, titles: Any = None, relief: Any = True, contour: Any = None, dpi: Any = 100) -> Session:
+        """Plot many terrains in one figure, as shaded relief by default"""
     def plot_histogram(self, default: Any = None, *, last: Any = None, loop_id: Any = None, loop_id_r: Any = None, bins: Any = 10, range: Any = None) -> Session:
         """Plot histogram for each entry in kwargs."""
     def plot_lines(self, default: Any = None, *, last: Any = None, loop_id: Any = None, loop_id_r: Any = None) -> Session:
