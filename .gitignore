@@ -48,3 +48,13 @@ logger.txt
 /example_plots/
 /example_renders*/
 /ClearTerrain/
+
+# Hidden files and folders (agents' and editors' local state), except this file
+.*
+!.gitignore
+
+# Lock file: a library, its users resolve the dependencies
+uv.lock
+
+# Written by every command-line run into its save directory (as logger.txt)
+settings.yml
