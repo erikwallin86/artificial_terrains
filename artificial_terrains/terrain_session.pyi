@@ -62,6 +62,8 @@ class Session:
         """Combined two (and only) terrains using a mask (factor) + operation"""
     def crater(self, default: Any = None, *, reset_input: Any = True, position: Any = None, height: Any = None, width: Any = None, aspect: Any = None, yaw_deg: Any = None, pitch_deg: Any = None) -> Session:
         """Crater"""
+    def crop(self, default: Any = None, *, centre: Any = True, endpoint: Any = False, set_grid: Any = True) -> Session:
+        """Cut the last terrain to an extent and sample it on the pipe's grid: e.g. a measured"""
     def cube(self, default: Any = None, *, reset_input: Any = True, position: Any = None, height: Any = None, width: Any = None, aspect: Any = None, yaw_deg: Any = None, pitch_deg: Any = None) -> Session:
         """Cube"""
     def debug_plot(self, default: Any = None, *, filename: Any = 'debug_plot.png') -> Session:
@@ -108,8 +110,8 @@ class Session:
         """Load a .npz file and return the contents as a dictionary of arrays."""
     def load_obstacles(self, default: Any = None, *, filename: Any = 'obstacles.npz', exportmode: Any = None, overwrite: Any = False) -> Session:
         """LoadObstacles"""
-    def load_tif(self, default: Any = None, *, filename: Any = None, loop_id: Any = '', filter_on_loop_id: Any = True) -> Session:
-        """Test, this should be included in Load"""
+    def load_tif(self, default: Any = None, *, filename: Any = None, loop_id: Any = '', filter_on_loop_id: Any = True, center_in_origin: Any = True) -> Session:
+        """A GeoTIFF terrain model (north up). ``center_in_origin``: True (default) its extent"""
     def location(self, default: Any = None, *, location: Any = [0, 0]) -> Session:
         """Update location in extent"""
     def log_data(self, default: Any = None, *, filename: Any = 'data.npz', last: Any = None, loop_id: Any = None, loop_id_r: Any = None) -> Session:

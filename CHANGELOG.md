@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `Crop`: a part of the last terrain, given in its own coordinates (e.g. a `LoadTIF` DTM's
+  map grid), sampled on the pipe's grid and centred on the origin (`crop_centre` in the
+  pipe): a measured terrain as a heightfield of the size asked for (e.g. AGXCave's).
+  `set_grid` (default on): the pipe's `size`, `extent` and `grid_size` become the crop's,
+  so modules after it generate on its grid and combine with it.
+- `LoadTIF(center_in_origin=False)`: the GeoTIFF's map coordinates kept (default unchanged).
+
 ## 0.22.0
 
 - Shaded relief and contours: `Plot(relief=True, contour=...)`, `utils.plots.hillshade`

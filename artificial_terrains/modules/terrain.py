@@ -52,13 +52,15 @@ class Save(Module):
 
 
 class LoadTIF(Module):
-    ''' Test, this should be included in Load '''
+    ''' A GeoTIFF terrain model (north up). ``center_in_origin``: True (default) its extent
+    centred on the origin; False its map coordinates kept (e.g. SWEREF 99 TM), to ``Crop``
+    a part given in them. '''
     create_folder = False
 
     @debug_decorator
     def __call__(self, filename=None, default=None,
                  terrain_temp=None, terrain_prim=None,
-                 loop_id="", filter_on_loop_id=True,
+                 loop_id="", filter_on_loop_id=True, center_in_origin=True,
                  **_):
         filename = default if default is not None else filename
 
@@ -67,7 +69,7 @@ class LoadTIF(Module):
         terrain_prim = [] if terrain_prim is None else terrain_prim
 
         from ..utils.terrains import Terrain
-        terrain = Terrain.from_geotiff(filename)
+        terrain = Terrain.from_geotiff(filename, center_in_origin=center_in_origin)
         terrain_temp.append(terrain)
 
         return {

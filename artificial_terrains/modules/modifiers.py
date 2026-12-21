@@ -286,6 +286,84 @@ class Smooth(Module):
             terrain.array = gaussian_filter(terrain.array, sigma=sigma_grid)
 
 
+class Crop(Module):
+    """
+    Cut the last terrain to an extent and sample it on the pipe's grid: e.g. a measured
+    terrain (``LoadTIF``) round the area used, as a heightfield of the size asked for.
+
+    Parameters
+    ----------
+    extent : [x_min, x_max, y_min, y_max]
+        The part to keep, in the terrain's own coordinates (a GeoTIFF's: its map grid, e.g.
+        SWEREF 99 TM).
+    centre : bool
+        True (default): the result's extent centred on the origin, as a generated terrain's;
+        the cut's centre (in the terrain's coordinates) is put in the pipe as ``crop_centre``,
+        to move positions between the two. False: the extent kept.
+    endpoint : bool
+        False (default): the result's samples from the extent's start, no endpoint, as the
+        library places them. True: spread over the whole extent, both ends included, as an
+        AGX heightfield places its points (n points over (n - 1) element sizes): the heights
+        then sit where AGX puts them.
+    set_grid : bool
+        True (default): the pipe's ``size``, ``extent`` and ``grid_size`` become the result's,
+        so modules after it (noise, rocks, shapes) generate on its grid and combine with it.
+        False: the pipe's grid kept.
+
+    The result has the pipe's ``grid_size`` (``GridSize``) if set, else the terrain's own
+    spacing; it is sampled linearly (the terrain's samples from its extent's start). It
+    replaces the last terrain in place.
+    """
+    create_folder = False
+
+    @debug_decorator
+    def __call__(self, extent=None, centre=True, endpoint=False, set_grid=True, grid_size=None,
+                 terrain_temp=[], terrain_prim=[], default=None, **_):
+        extent = default if default is not None else extent
+        if extent is None:
+            raise ValueError("Crop needs an extent: [x_min, x_max, y_min, y_max]")
+        x_min, x_max, y_min, y_max = (float(v) for v in extent)
+
+        terrain = get_terrain(
+            terrain_temp, terrain_prim, print_fn=self.info, remove=False)
+        left, right, bottom, top = terrain.extent
+        if x_min < left or x_max > right or y_min < bottom or y_max > top:
+            raise ValueError(f"Crop extent {extent} is outside the terrain's {terrain.extent}")
+        dx, dy = terrain.resolution
+        if grid_size is None:
+            grid_size = [int(round((x_max - x_min) / dx)), int(round((y_max - y_min) / dy))]
+        nx, ny = (int(n) for n in grid_size)
+
+        from scipy.interpolate import RegularGridInterpolator
+        n_x, n_y = terrain.array.shape
+        interpolate = RegularGridInterpolator(
+            (left + np.arange(n_x) * dx, bottom + np.arange(n_y) * dy), terrain.array,
+            bounds_error=False, fill_value=None)
+        x = np.linspace(x_min, x_max, nx, endpoint=bool(endpoint))
+        y = np.linspace(y_min, y_max, ny, endpoint=bool(endpoint))
+        X, Y = np.meshgrid(x, y, indexing='ij')
+        heights = interpolate(np.stack([X.ravel(), Y.ravel()], axis=-1)).reshape(nx, ny)
+
+        crop_centre = [(x_min + x_max) / 2, (y_min + y_max) / 2]
+        terrain.array = heights
+        terrain.size = [x_max - x_min, y_max - y_min]
+        if centre:
+            terrain.extent = [x_min - crop_centre[0], x_max - crop_centre[0],
+                              y_min - crop_centre[1], y_max - crop_centre[1]]
+        else:
+            terrain.extent = [x_min, x_max, y_min, y_max]
+        self.info(f"Cropped to {extent} ({nx} x {ny} points), centre {crop_centre}")
+
+        result = {
+            'terrain_temp': terrain_temp,
+            'terrain_prim': terrain_prim,
+            'crop_centre': crop_centre,
+            }
+        if set_grid:
+            result.update({'size': list(terrain.size), 'extent': list(terrain.extent), 'grid_size': [nx, ny]})
+        return result
+
+
 class Resample(Module):
     """
     Resample the resolution (array shape) of terrains, keeping the same extent.
